@@ -9,7 +9,7 @@ load_dotenv()
 
 from app.database import init_db
 from server.auth import router as auth_router
-from server.routers import events
+from server.routers import events, schedule
 
 
 @asynccontextmanager
@@ -40,6 +40,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(events.router)
+app.include_router(schedule.router)
 
 
 @app.get("/health")

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CATEGORY_COLORS } from './SidePanel'
 import { formatDateKey } from '../utils/dateUtils'
 import { CalendarIcon, TagIcon } from './Icons'
+import TodayCard from './TodayCard'
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -19,7 +20,7 @@ const formatDate = (dateKey, { withYear = true } = {}) => {
   })
 }
 
-export default function Dashboard({ events, currentDate, onSelectMonth, onSelectEventDate }) {
+export default function Dashboard({ events, currentDate, onSelectMonth, onSelectEventDate, onRefresh }) {
   const [year, setYear] = useState(currentDate.getFullYear())
   const [section, setSection] = useState(null) // null (options) | 'months' | 'types'
   const [selectedType, setSelectedType] = useState(null)
@@ -135,6 +136,8 @@ export default function Dashboard({ events, currentDate, onSelectMonth, onSelect
             <span>Event types</span>
           </button>
         </div>
+
+        <TodayCard events={events} onRefresh={onRefresh} />
 
         <div className="dash-card">
           <div className="dash-card-title">Next 30 days</div>

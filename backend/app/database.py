@@ -29,6 +29,21 @@ def init_db():
             )
         """)
 
+        # University classes, kept apart from events so they stay off the calendar page
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS schedule_classes (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                course_code TEXT NOT NULL,
+                start TEXT NOT NULL,
+                end TEXT NOT NULL,
+                day TEXT NOT NULL,
+                location TEXT DEFAULT '',
+                teacher TEXT DEFAULT ''
+            )
+        """)
+        con.execute("CREATE INDEX IF NOT EXISTS idx_schedule_day ON schedule_classes (day)")
+
         # Added after the first release: add missing columns to existing databases
         columns = {row[1] for row in con.execute("PRAGMA table_info(events)")}
         if "is_task" not in columns:

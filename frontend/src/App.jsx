@@ -4,7 +4,8 @@ import SidePanel from './components/SidePanel'
 import EventForm from './components/EventForm'
 import NotifyButton from './components/NotifyButton'
 import Dashboard from './components/Dashboard'
-import { CalendarIcon, DashboardIcon } from './components/Icons'
+import SchedulePage from './components/SchedulePage'
+import { CalendarIcon, DashboardIcon, ScheduleIcon } from './components/Icons'
 import { useEvents } from './hooks/useEvents'
 import { getMonthDates } from './utils/dateUtils'
 import './styles/theme.css'
@@ -85,6 +86,7 @@ export default function App() {
     removeEvent: apiRemoveEvent,
     completeEvent: apiCompleteEvent,
     uncompleteEvent: apiUncompleteEvent,
+    refresh: refreshEvents,
     clearError
   } = useEvents(startDate, endDate)
 
@@ -281,12 +283,15 @@ export default function App() {
         )}
       </div>
 
+      {view === 'schedule' && <SchedulePage />}
+
       {view === 'dashboard' && (
         <Dashboard
           events={events}
           currentDate={currentDate}
           onSelectMonth={handleSelectMonth}
           onSelectEventDate={handleSelectEventDate}
+          onRefresh={refreshEvents}
         />
       )}
 
@@ -298,6 +303,10 @@ export default function App() {
         <button className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>
           <CalendarIcon />
           <span>Calendar</span>
+        </button>
+        <button className={view === 'schedule' ? 'active' : ''} onClick={() => setView('schedule')}>
+          <ScheduleIcon />
+          <span>Schedule</span>
         </button>
       </nav>
 

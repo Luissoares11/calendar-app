@@ -9,6 +9,7 @@ export function useEvents(startDate, endDate) {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [syncing, setSyncing] = useState(false)
 
   // Fetch events for the given date range
@@ -59,7 +60,7 @@ export function useEvents(startDate, endDate) {
     return () => {
       isMounted = false
     }
-  }, [startDate?.getTime(), endDate?.getTime()])
+  }, [startDate?.getTime(), endDate?.getTime(), reloadKey])
 
   // Add event
   const addEvent = useCallback(async (eventData) => {
@@ -176,8 +177,12 @@ export function useEvents(startDate, endDate) {
     setError(null)
   }, [])
 
+  // Re-fetch the current range, e.g. when the app comes back to the foreground
+  const refresh = useCallback(() => setReloadKey(k => k + 1), [])
+
   return {
     events,
+    refresh,
     loading,
     syncing,
     error,

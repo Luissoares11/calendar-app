@@ -225,6 +225,52 @@ Delete an event by title (fuzzy match).
 }
 ```
 
+## Schedule
+
+University classes are imported from an `.ics` file and kept separate from events, so they never appear on the calendar page or trigger notifications. Every endpoint needs the same bearer token as the rest of the API.
+
+Importing replaces the whole schedule in one transaction. Re-importing the same file is safe, and a malformed file returns `400` and leaves the current schedule untouched.
+
+#### `POST /schedule/import`
+
+Upload an `.ics` file (multipart, field `file`, max 5 MB).
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" -F "file=@horario.ics" http://localhost:8010/schedule/import
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "message": "Imported 168 classes.",
+  "count": 168,
+  "first_date": "2026-09-14",
+  "last_date": "2026-12-15"
+}
+```
+
+#### `GET /schedule`
+
+Classes sorted by start. Both parameters are optional `YYYY-MM-DD` dates, inclusive.
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8010/schedule?from=2026-09-14&to=2026-09-18"
+```
+
+#### `GET /schedule/range`
+
+First and last class date and the number of classes. Empty values if nothing is imported.
+
+```json
+{ "first_date": "2026-09-14", "last_date": "2026-12-15", "count": 168 }
+```
+
+#### `DELETE /schedule`
+
+Removes every imported class.
+
 ## Common Use Cases
 
 ### Editing Event Descriptions

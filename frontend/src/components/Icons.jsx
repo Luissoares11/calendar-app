@@ -39,3 +39,12 @@ export function TagIcon(props) {
     </svg>
   )
 }
+
+export function ScheduleIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  )
+}

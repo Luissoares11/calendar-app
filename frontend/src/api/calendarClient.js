@@ -262,3 +262,45 @@ export async function healthCheck() {
     return false
   }
 }
+
+/**
+ * All classes in the imported schedule, sorted by start
+ */
+export async function fetchSchedule() {
+  try {
+    const response = await client.get('/schedule')
+    return response.data.classes ?? []
+  } catch (error) {
+    handleError(error)
+  }
+}
+
+/**
+ * Classes on one day (YYYY-MM-DD), sorted by start
+ */
+export async function fetchClassesOn(day) {
+  try {
+    const response = await client.get('/schedule', { params: { from: day, to: day } })
+    return response.data.classes ?? []
+  } catch (error) {
+    handleError(error)
+  }
+}
+
+/**
+ * Replace the schedule with the classes in an .ics file
+ */
+export async function importSchedule(file) {
+  try {
+    const form = new FormData()
+    form.append('file', file)
+    // Let the browser set the multipart boundary, so drop the JSON content type
+    const response = await client.post('/schedule/import', form, {
+      headers: { 'Content-Type': undefined },
+      timeout: 30000
+    })
+    return response.data
+  } catch (error) {
+    handleError(error)
+  }
+}
