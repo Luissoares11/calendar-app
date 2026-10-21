@@ -22,7 +22,7 @@ export default defineConfig({
         display: 'standalone',
         scope: '/',
         start_url: '/',
-        orientation: 'portrait-primary',
+        orientation: 'any',
         icons: [
           {
             src: '/icons/icon-192.png',
