@@ -1,5 +1,5 @@
-const NOTIFIER_URL = (import.meta.env.VITE_NOTIFIER_URL || '').replace(/\/$/, '')
-const NOTIFIER_TOKEN = import.meta.env.VITE_NOTIFIER_TOKEN || ''
+// Goes through the calendar backend, which holds the notifier token on the server
+const NOTIFIER_PATH = '/notifier'
 
 function urlBase64ToUint8Array(base64) {
   const padding = '='.repeat((4 - (base64.length % 4)) % 4)
@@ -26,7 +26,7 @@ export async function enablePush() {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') throw new Error('Permission not granted')
 
-  const keyRes = await fetch(`${NOTIFIER_URL}/vapid-public-key`)
+  const keyRes = await fetch(`${NOTIFIER_PATH}/vapid-public-key`, { credentials: 'same-origin' })
   if (!keyRes.ok) throw new Error(`Notifier unreachable (${keyRes.status})`)
   const { key } = await keyRes.json()
 
@@ -39,12 +39,11 @@ export async function enablePush() {
     })
   }
 
-  const res = await fetch(`${NOTIFIER_URL}/subscribe`, {
+  // The session cookie identifies the user; the server adds the notifier token
+  const res = await fetch(`${NOTIFIER_PATH}/subscribe`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${NOTIFIER_TOKEN}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(sub.toJSON()),
   })
   if (!res.ok) throw new Error(`Subscribe failed (${res.status})`)

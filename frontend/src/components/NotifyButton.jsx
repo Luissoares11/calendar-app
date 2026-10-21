@@ -12,6 +12,7 @@ const pill = {
 
 export default function NotifyButton() {
   const [state, setState] = useState('loading')
+  const [failure, setFailure] = useState('')
   const busy = useRef(false)
 
   useEffect(() => {
@@ -27,9 +28,11 @@ export default function NotifyButton() {
       busy.current = true
       try {
         await enablePush()
+        setFailure('')
         setState('subscribed')
       } catch (e) {
         console.error('Push setup failed:', e.message)
+        setFailure(e.message)
         setState(await getPushState())
       } finally {
         busy.current = false
@@ -42,6 +45,9 @@ export default function NotifyButton() {
 
   if (state === 'denied') {
     return <div style={pill}>Notifications blocked (iOS Settings → Notifications → Cal)</div>
+  }
+  if (failure) {
+    return <div style={pill}>Notifications not set up: {failure}</div>
   }
   return null
 }

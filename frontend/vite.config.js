@@ -63,7 +63,8 @@ export default defineConfig({
       '/events': 'http://localhost:8010',
       '/health': 'http://localhost:8010',
       '/auth': 'http://localhost:8010',
-      '/schedule': 'http://localhost:8010'
+      '/schedule': 'http://localhost:8010',
+      '/notifier': 'http://localhost:8010'
     }
   },
   build: {
