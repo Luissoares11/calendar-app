@@ -59,6 +59,10 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_CLIENT_SECRET }}
           tags: tag:ci
 
+      - name: Show Tailscale log on failure
+        if: failure()
+        run: cat ~/tailscaled.log || true
+
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
