@@ -64,6 +64,7 @@ export default defineConfig({
       '/health': 'http://localhost:8010',
       '/auth': 'http://localhost:8010',
       '/schedule': 'http://localhost:8010',
+      '/subscriptions': 'http://localhost:8010',
       '/notifier': 'http://localhost:8010'
     }
   },

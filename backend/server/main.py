@@ -1,3 +1,4 @@
+import asyncio
 import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -8,15 +9,18 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from app.database import init_db
+from app.features.subscriptions import run_periodic_sync
 from server.auth import router as auth_router
-from server.routers import events, notifier, schedule
+from server.routers import events, notifier, schedule, subscriptions
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize database on startup."""
+    """Initialize database on startup, and run the hourly subscription sync while the app is up."""
     init_db()
+    sync_task = asyncio.create_task(run_periodic_sync())
     yield
+    sync_task.cancel()
 
 
 app = FastAPI(
@@ -41,6 +45,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(events.router)
 app.include_router(schedule.router)
+app.include_router(subscriptions.router)
 app.include_router(notifier.router)
 
 

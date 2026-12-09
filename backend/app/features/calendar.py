@@ -14,8 +14,12 @@ EVENT_TYPES = {
     "birthday":    "🎂 Birthday",
     "meeting":     "💼 Meeting",
     "deadline":    "⚠️ Deadline",
+    "valorant":    "🎮 Valorant",
     "other":       "📅 Event",
 }
+
+# Imported (subscription) events are read-only here; they only change through the sync
+MANUAL_ONLY = "subscription_id IS NULL"
 
 
 # ── calendar ──────────────────────────────────────────────────
@@ -73,10 +77,12 @@ def delete_event(title: str, event_id: str = None) -> dict:
     try:
         with _conn() as con:
             if event_id:
-                row = con.execute("SELECT id, title FROM events WHERE id = ?", (event_id,)).fetchone()
+                row = con.execute(
+                    f"SELECT id, title FROM events WHERE id = ? AND {MANUAL_ONLY}", (event_id,)
+                ).fetchone()
             else:
                 row = con.execute(
-                    "SELECT id, title FROM events WHERE title LIKE ?",
+                    f"SELECT id, title FROM events WHERE title LIKE ? AND {MANUAL_ONLY}",
                     (f"%{title}%",)
                 ).fetchone()
             if row:
@@ -102,12 +108,12 @@ def edit_event(
         with _conn() as con:
             if event_id:
                 row = con.execute(
-                    "SELECT id, title, type, start_time, end_time, notes, is_task FROM events WHERE id = ?",
+                    f"SELECT id, title, type, start_time, end_time, notes, is_task FROM events WHERE id = ? AND {MANUAL_ONLY}",
                     (event_id,)
                 ).fetchone()
             else:
                 row = con.execute(
-                    "SELECT id, title, type, start_time, end_time, notes, is_task FROM events WHERE title LIKE ?",
+                    f"SELECT id, title, type, start_time, end_time, notes, is_task FROM events WHERE title LIKE ? AND {MANUAL_ONLY}",
                     (f"%{title}%",)
                 ).fetchone()
 
@@ -198,7 +204,7 @@ def list_events(days_ahead: int = 30, include_past: bool = False, all_events: bo
 
     with _conn() as con:
         rows = con.execute(
-            "SELECT id, title, type, start_time, end_time, notes, recurrence, created_at, is_task, completed "
+            "SELECT id, title, type, start_time, end_time, notes, recurrence, created_at, is_task, completed, subscription_id "
             "FROM events ORDER BY start_time"
         ).fetchall()
 
@@ -252,7 +258,8 @@ def list_events(days_ahead: int = 30, include_past: bool = False, all_events: bo
             "recurrence": row["recurrence"],
             "created_at": row["created_at"],
             "is_task": bool(row["is_task"]),
-            "completed": bool(row["completed"])
+            "completed": bool(row["completed"]),
+            "subscription_id": row["subscription_id"],
         })
 
     return {

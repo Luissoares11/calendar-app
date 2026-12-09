@@ -98,7 +98,9 @@ export async function fetchEvents(startDate, endDate) {
         completed: !!event.completed,
         description: event.notes || '',
         notes: event.notes || '',
-        recurrence: event.recurrence || 'none'
+        recurrence: event.recurrence || 'none',
+        // Set for imported matches; those are read-only in the UI
+        subscription_id: event.subscription_id ?? null
       }
     })
 
@@ -299,6 +301,54 @@ export async function importSchedule(file) {
       headers: { 'Content-Type': undefined },
       timeout: 30000
     })
+    return response.data
+  } catch (error) {
+    handleError(error)
+  }
+}
+
+/**
+ * Calendar subscriptions (e.g. VLR match feeds)
+ */
+export async function fetchSubscriptions() {
+  try {
+    const response = await client.get('/subscriptions')
+    return response.data.subscriptions ?? []
+  } catch (error) {
+    handleError(error)
+  }
+}
+
+/**
+ * Subscribe to an iCal feed URL; the server syncs it right away
+ */
+export async function addSubscription(url, eventType = 'valorant') {
+  try {
+    const response = await client.post('/subscriptions', { url, event_type: eventType }, { timeout: 30000 })
+    return response.data
+  } catch (error) {
+    handleError(error)
+  }
+}
+
+/**
+ * Re-fetch one subscription now
+ */
+export async function syncSubscription(subscriptionId) {
+  try {
+    const response = await client.post(`/subscriptions/${subscriptionId}/sync`, null, { timeout: 30000 })
+    return response.data
+  } catch (error) {
+    handleError(error)
+  }
+}
+
+/**
+ * Remove a subscription and every event imported from it
+ */
+export async function removeSubscription(subscriptionId) {
+  try {
+    const response = await client.delete(`/subscriptions/${subscriptionId}`)
     return response.data
   } catch (error) {
     handleError(error)

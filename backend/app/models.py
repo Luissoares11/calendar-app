@@ -50,6 +50,7 @@ class Event(BaseModel):
     notes: str
     recurrence: Optional[str] = None
     created_at: str
+    subscription_id: Optional[int] = None  # null for manual events
 
     class Config:
         from_attributes = True

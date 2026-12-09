@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//VLR.gg//Event Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:VCT 2027: Pacific Kickoff - SEA Qualifier Playoffs - VLR.gg
+X-PUBLISHED-TTL:PT1H
+BEGIN:VEVENT
+UID:match-123241@VLR.gg
+DTSTAMP:20261209T043709Z
+DTSTART:20261209T060000Z
+DTEND:20261209T080000Z
+SUMMARY:Fancy United Esports vs. Jade Lions - VCT 2027: Pacific Kickoff - S
+ EA Qualifier Playoffs
+DESCRIPTION:https://www.vlr.gg/798088/fancy-united-esports-vs-jade-lions-vc
+ t-2027-pacific-kickoff-sea-qualifier-playoffs-ubsf
+URL:https://www.vlr.gg/798088/fancy-united-esports-vs-jade-lions-vct-2027-p
+ acific-kickoff-sea-qualifier-playoffs-ubsf
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR

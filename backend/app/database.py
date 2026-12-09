@@ -44,12 +44,34 @@ def init_db():
         """)
         con.execute("CREATE INDEX IF NOT EXISTS idx_schedule_day ON schedule_classes (day)")
 
+        # Calendar feeds (e.g. VLR match schedules) that are re-fetched on a timer
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS subscriptions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT,
+                url TEXT NOT NULL UNIQUE,
+                event_type TEXT NOT NULL DEFAULT 'valorant',
+                last_fetched_at TEXT,
+                last_status TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
         # Added after the first release: add missing columns to existing databases
         columns = {row[1] for row in con.execute("PRAGMA table_info(events)")}
         if "is_task" not in columns:
             con.execute("ALTER TABLE events ADD COLUMN is_task INTEGER NOT NULL DEFAULT 0")
         if "completed" not in columns:
             con.execute("ALTER TABLE events ADD COLUMN completed INTEGER NOT NULL DEFAULT 0")
+        if "subscription_id" not in columns:
+            con.execute("ALTER TABLE events ADD COLUMN subscription_id INTEGER REFERENCES subscriptions(id)")
+        if "external_uid" not in columns:
+            con.execute("ALTER TABLE events ADD COLUMN external_uid TEXT")
+        # One row per imported match per subscription; manual events (NULL uid) are unaffected
+        con.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_events_external "
+            "ON events (subscription_id, external_uid) WHERE external_uid IS NOT NULL"
+        )
 
         con.commit()
 

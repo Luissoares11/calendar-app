@@ -321,7 +321,37 @@ Supported event types (with emoji):
 - `birthday` — 🎂 Birthday
 - `meeting` — 💼 Meeting
 - `deadline` — ⚠️ Deadline
+- `valorant` — 🎮 Valorant (imported from match calendars, read-only)
 - `other` — 📅 Event
+
+## Match calendars (VLR)
+
+Paste a VLR iCal link (for example `https://www.vlr.gg/event/ical/3207`) and the matches are imported as `valorant` events. The sync runs right away when a calendar is added and then every hour. Imported matches are keyed by their UID, so a changed team name or time updates the same event, and matches removed from the feed are deleted. Past matches are never deleted, and cancelled matches are removed.
+
+Imported events are read-only: they cannot be edited or deleted through `/events/edit` or `/events/delete`, and they only change through the sync.
+
+Only `https` URLs on the hosts in `ALLOWED_FEED_HOSTS` are accepted (default `www.vlr.gg,vlr.gg`). The sync uses the `notes` field to store the tournament and the match link.
+
+#### `POST /subscriptions`
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"url": "https://www.vlr.gg/event/ical/3207"}' http://localhost:8010/subscriptions
+```
+
+Optional fields: `name` (defaults to the feed's name) and `event_type` (defaults to `valorant`).
+
+#### `GET /subscriptions`
+
+Lists subscriptions with `last_fetched_at`, `last_status` (`ok` or an error message) and `event_count`.
+
+#### `POST /subscriptions/{id}/sync`
+
+Syncs one subscription now.
+
+#### `DELETE /subscriptions/{id}`
+
+Removes the subscription and every event imported from it.
 
 ## Date Formats
 

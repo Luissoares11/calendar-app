@@ -6,7 +6,17 @@ export const CATEGORY_COLORS = {
   birthday: '#bf5af2',
   meeting: '#ff9f0a',
   deadline: '#ffd60a',
+  valorant: '#ff4655',
   other: '#64d2ff'
+}
+
+// Imported matches keep the tournament on the first line of notes and the match link on the last
+export const splitImportedNotes = (notes = '') => {
+  const lines = notes.split('\n').map(line => line.trim()).filter(Boolean)
+  const last = lines[lines.length - 1] || ''
+  const link = /^https?:\/\//.test(last) ? last : ''
+  const tournament = (link ? lines.slice(0, -1) : lines).join(' ')
+  return { tournament, link }
 }
 
 export default function SidePanel({
@@ -16,6 +26,7 @@ export default function SidePanel({
   onAddEvent,
   onCompleteEvent,
   onEditEvent,
+  onImportMatches,
   loading
 }) {
   const displayDate = selectedDate || new Date()
@@ -54,14 +65,26 @@ export default function SidePanel({
     return name.charAt(0).toUpperCase() + name.slice(1)
   }
 
-  // Tapping the card opens the edit form, where the event can be deleted
-  const renderEvent = (event, isTask) => (
+  // Tapping a manual card opens the edit form, where the event can be deleted.
+  // Imported matches are read-only: tapping one opens its match page.
+  const renderEvent = (event, isTask) => {
+    const imported = event.subscription_id != null
+    const { tournament, link } = imported ? splitImportedNotes(event.notes) : { tournament: '', link: '' }
+    const open = () => {
+      if (imported) {
+        if (link) window.open(link, '_blank', 'noopener')
+      } else {
+        onEditEvent(event)
+      }
+    }
+
+    return (
     <div
       key={event.id}
       className={`event-card ${event.completed ? 'completed' : ''}`}
       style={{ '--cat-color': getCategoryColor(event.category) }}
-      onClick={() => onEditEvent(event)}
-      onKeyDown={(e) => e.key === 'Enter' && onEditEvent(event)}
+      onClick={open}
+      onKeyDown={(e) => e.key === 'Enter' && open()}
       role="button"
       tabIndex={0}
     >
@@ -81,11 +104,14 @@ export default function SidePanel({
           {event.start_time && ` · ${event.start_time}`}
         </div>
       </div>
-      {event.description && (
-        <div className="event-card-description">{event.description}</div>
+      {imported ? (
+        tournament && <div className="event-card-description">{tournament}</div>
+      ) : (
+        event.description && <div className="event-card-description">{event.description}</div>
       )}
     </div>
-  )
+    )
+  }
 
   return (
     <div className="side-panel">
@@ -95,13 +121,23 @@ export default function SidePanel({
             <div className="panel-date-day">{dayNum}</div>
             <div className="panel-date-info">{dayName}, {displayDate.toLocaleString('en-US', { month: 'short', year: 'numeric' })}</div>
           </div>
-          <button
-            onClick={onAddEvent}
-            className="panel-add-btn"
-            title="Add event"
-          >
-            +
-          </button>
+          <div className="panel-header-actions">
+            {/* Phone only: the import button sits beside the + */}
+            <button
+              onClick={onImportMatches}
+              className="panel-import-btn"
+              title="Import matches"
+            >
+              🎮
+            </button>
+            <button
+              onClick={onAddEvent}
+              className="panel-add-btn"
+              title="Add event"
+            >
+              +
+            </button>
+          </div>
         </div>
       </div>
 

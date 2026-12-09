@@ -5,6 +5,7 @@ import EventForm from './components/EventForm'
 import NotifyButton from './components/NotifyButton'
 import Dashboard from './components/Dashboard'
 import SchedulePage from './components/SchedulePage'
+import SubscriptionsModal from './components/SubscriptionsModal'
 import { CalendarIcon, DashboardIcon, ScheduleIcon } from './components/Icons'
 import { useEvents } from './hooks/useEvents'
 import { getMonthDates } from './utils/dateUtils'
@@ -64,6 +65,7 @@ export default function App() {
   const [editingEvent, setEditingEvent] = useState(null)
   const [view, setView] = useState('dashboard') // 'calendar' | 'dashboard'
   const [demoMode, setDemoMode] = useState(DEMO_MODE)
+  const [showSubscriptions, setShowSubscriptions] = useState(false)
 
   // Memoize dates so they don't change on every render
   const { startDate, endDate } = useMemo(() => {
@@ -268,20 +270,40 @@ export default function App() {
         )}
 
         {!showEventForm && (
-          <SidePanel
-            selectedDate={selectedDate}
-            events={events}
-            onClose={() => setSelectedDate(null)}
-            onAddEvent={() => {
-              setShowEventForm(true)
-              setEditingEvent(null)
-            }}
-            onCompleteEvent={handleCompleteEvent}
-            onEditEvent={handleEditEvent}
-            loading={loading}
-          />
+          <div className="side-stack">
+            <SidePanel
+              selectedDate={selectedDate}
+              events={events}
+              onClose={() => setSelectedDate(null)}
+              onAddEvent={() => {
+                setShowEventForm(true)
+                setEditingEvent(null)
+              }}
+              onCompleteEvent={handleCompleteEvent}
+              onEditEvent={handleEditEvent}
+              onImportMatches={() => setShowSubscriptions(true)}
+              loading={loading}
+            />
+            <div className="import-card">
+              <button
+                className="btn btn-primary"
+                onClick={() => setShowSubscriptions(true)}
+                disabled={loading}
+                style={{ width: '100%' }}
+              >
+                Import matches
+              </button>
+            </div>
+          </div>
         )}
       </div>
+
+      {showSubscriptions && (
+        <SubscriptionsModal
+          onClose={() => setShowSubscriptions(false)}
+          onChanged={refreshEvents}
+        />
+      )}
 
       {view === 'schedule' && <SchedulePage />}
 

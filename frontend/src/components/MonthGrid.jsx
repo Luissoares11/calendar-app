@@ -7,6 +7,7 @@ const CATEGORY_COLORS = {
   birthday: 'red',
   meeting: 'orange',
   deadline: 'red',
+  valorant: 'red',
   other: 'cyan'
 }
 
