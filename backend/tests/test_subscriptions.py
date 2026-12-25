@@ -51,6 +51,16 @@ def make_feed(matches: list[tuple[str, str, datetime, str]], calname: str = "VCT
     return "\r\n".join(lines).encode()
 
 
+def fixture_in_future() -> bytes:
+    """The sample feed with its match moved to three days from now, so it is not pruned as a week old."""
+    start = utc_in(3)
+    end = start + timedelta(hours=2)
+    body = FIXTURE.read_bytes()
+    body = body.replace(b"DTSTART:20261209T060000Z", b"DTSTART:" + start.strftime("%Y%m%dT%H%M%SZ").encode())
+    body = body.replace(b"DTEND:20261209T080000Z", b"DTEND:" + end.strftime("%Y%m%dT%H%M%SZ").encode())
+    return body
+
+
 def imported_events(sub_id: int) -> dict:
     with _conn() as con:
         rows = con.execute(
@@ -135,7 +145,7 @@ class TestParseFeed:
 
 class TestSync:
     def test_imports_matches_as_valorant_events(self, monkeypatch):
-        sub_id = subscribe(monkeypatch, FIXTURE.read_bytes())
+        sub_id = subscribe(monkeypatch, fixture_in_future())
 
         events = imported_events(sub_id)
         assert list(events) == ["match-123241@VLR.gg"]
@@ -291,7 +301,7 @@ class TestSubscriptionApi:
         assert response.status_code == 400
 
     def test_create_syncs_and_returns_subscription(self, client, monkeypatch):
-        monkeypatch.setattr(subs, "_fetch", lambda _url: FIXTURE.read_bytes())
+        monkeypatch.setattr(subs, "_fetch", lambda _url: fixture_in_future())
         response = client.post("/subscriptions", json={"url": FEED_URL}, headers=AUTH)
 
         assert response.status_code == 200
