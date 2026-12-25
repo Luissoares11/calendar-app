@@ -5,7 +5,7 @@ import EventForm from './components/EventForm'
 import NotifyButton from './components/NotifyButton'
 import Dashboard from './components/Dashboard'
 import SchedulePage from './components/SchedulePage'
-import SubscriptionsModal from './components/SubscriptionsModal'
+import ImportEventsModal from './components/ImportEventsModal'
 import { CalendarIcon, DashboardIcon, ScheduleIcon } from './components/Icons'
 import { useEvents } from './hooks/useEvents'
 import { getMonthDates } from './utils/dateUtils'
@@ -291,7 +291,7 @@ export default function App() {
                 disabled={loading}
                 style={{ width: '100%' }}
               >
-                Import matches
+                Import events
               </button>
             </div>
           </div>
@@ -299,7 +299,7 @@ export default function App() {
       </div>
 
       {showSubscriptions && (
-        <SubscriptionsModal
+        <ImportEventsModal
           onClose={() => setShowSubscriptions(false)}
           onChanged={refreshEvents}
         />

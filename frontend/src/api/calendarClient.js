@@ -354,3 +354,21 @@ export async function removeSubscription(subscriptionId) {
     handleError(error)
   }
 }
+
+/**
+ * Add the events in an .ics file as regular, editable events
+ */
+export async function importEventsFile(file) {
+  try {
+    const form = new FormData()
+    form.append('file', file)
+    // Let the browser set the multipart boundary, so drop the JSON content type
+    const response = await client.post('/events/import-file', form, {
+      headers: { 'Content-Type': undefined },
+      timeout: 30000
+    })
+    return response.data
+  } catch (error) {
+    handleError(error)
+  }
+}

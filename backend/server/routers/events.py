@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
 from server.auth import verify_token
 from app.models import EventCreate, EventUpdate, EventDelete, EventComplete
 from app.features.calendar import add_event, delete_event, edit_event, list_events, set_completed
+from app.features.subscriptions import MAX_FEED_BYTES, import_events_file
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -135,6 +136,22 @@ def remove_event(body: EventDelete, token: str = Depends(verify_token)):
         raise HTTPException(status_code=404, detail=result["message"])
 
     return result
+
+
+@router.post("/import-file")
+async def import_file(file: UploadFile = File(...), token: str = Depends(verify_token)):
+    """
+    Add the events in an uploaded .ics file as regular, editable events.
+
+    One-time import: the file is not kept, and events already on the calendar are not added twice.
+    """
+    # Read one byte past the limit so an oversized file is detected without loading it all
+    data = await file.read(MAX_FEED_BYTES + 1)
+
+    try:
+        return import_events_file(data)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/health")

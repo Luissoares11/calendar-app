@@ -126,7 +126,7 @@ export default function SidePanel({
             <button
               onClick={onImportMatches}
               className="panel-import-btn"
-              title="Import matches"
+              title="Import events"
             >
               🎮
             </button>

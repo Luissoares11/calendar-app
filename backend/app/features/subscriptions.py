@@ -351,6 +351,74 @@ def delete_subscription(sub_id: int) -> dict | None:
 
 # ── background sync ───────────────────────────────────────────
 
+def import_events_file(data: bytes) -> dict:
+    """
+    Import the events in an uploaded .ics file as regular events (any calendar file, not only matches).
+
+    Titles and details are kept as they are in the file. Cancelled events are skipped, and an event
+    already on the calendar (same title and start) is not added twice.
+    """
+    if len(data) > MAX_FEED_BYTES:
+        raise ValueError("The file is larger than 1 MB.")
+    if b"BEGIN:VCALENDAR" not in data:
+        raise ValueError("The file is not an iCal calendar.")
+    try:
+        calendar = Calendar.from_ical(data)
+    except Exception as e:
+        raise ValueError(f"The file is not a valid iCal calendar: {e}")
+
+    tz = ZoneInfo(TIMEZONE)
+    created = skipped = 0
+
+    with _conn() as con:
+        present = {
+            (row["title"], row["start_time"])
+            for row in con.execute("SELECT title, start_time FROM events")
+        }
+
+        for component in calendar.walk("VEVENT"):
+            title = str(component.get("SUMMARY", "")).strip() or "(no title)"
+            dtstart = component.get("DTSTART")
+            if dtstart is None or not isinstance(dtstart.dt, datetime):
+                skipped += 1  # all-day or undated events have no time to place them at
+                continue
+            if str(component.get("STATUS", "")).strip().upper() == "CANCELLED":
+                skipped += 1
+                continue
+
+            start = _to_local(dtstart.dt, tz)
+            dtend = component.get("DTEND")
+            end = _to_local(dtend.dt, tz) if dtend is not None and isinstance(dtend.dt, datetime) else None
+            if end is None or end <= start:
+                end = start + timedelta(hours=1)
+
+            details = [
+                str(component.get("LOCATION", "")).strip(),
+                str(component.get("DESCRIPTION", "")).strip(),
+                str(component.get("URL", "")).strip(),
+            ]
+            notes = "\n".join(part for part in details if part)
+
+            key = (title, start.isoformat())
+            if key in present:
+                skipped += 1
+                continue
+            con.execute(
+                "INSERT INTO events (id, title, type, start_time, end_time, notes, recurrence, is_task) "
+                "VALUES (?, ?, 'other', ?, ?, ?, NULL, 0)",
+                (str(uuid.uuid4()), title, start.isoformat(), end.isoformat(), notes),
+            )
+            present.add(key)
+            created += 1
+
+    return {
+        "success": True,
+        "created": created,
+        "skipped": skipped,
+        "message": f"Added {created} events ({skipped} skipped: already added, cancelled or without a time).",
+    }
+
+
 def sync_all() -> None:
     with _conn() as con:
         ids = [row["id"] for row in con.execute("SELECT id FROM subscriptions")]
